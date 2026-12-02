@@ -191,6 +191,7 @@
         if (verifyError) throw new Error("A senha atual não confere.");
         const { error } = await supabaseClient.functions.invoke("delete-account", { method: "POST", body: {} });
         if (error) throw error;
+        await supabaseClient.auth.signOut({ scope: "local" });
         localStorage.removeItem("dessence_user");
         localStorage.removeItem("dessence_cart");
         location.replace("index.html");
