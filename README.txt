@@ -31,7 +31,7 @@ DEMONSTRAÇÃO ESCOLAR E ESTOQUE DE PREVIEW
 Produtos, preços e quantidades locais são fictícios para demonstração.
 Não existe integração com fornecedores, ERP, pagamento, frete ou estoque real.
 O login e o carrinho utilizam localStorage e não são adequados para produção.
-As imagens dos produtos são fotos ilustrativas por categoria, hospedadas no Unsplash, e exigem conexão com a internet. Não representam necessariamente o modelo exato anunciado.
+As fotos dos produtos foram atualizadas para corresponder aos modelos e nomes exibidos no catálogo. As imagens são carregadas de páginas de fabricantes e lojas especializadas e exigem conexão com a internet.
 
 FUNCIONALIDADES
 - Busca por nome, marca, categoria e especificações
