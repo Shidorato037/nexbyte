@@ -27,11 +27,11 @@ CATÁLOGO / API
 - Os objetos devem conter ao menos id, name, category, brand, price, image, shortDescription e stock.
 - O layout foi inspirado em padrões comuns de grandes lojas de hardware: filtros por categoria, faixa de preço, disponibilidade, busca e ordenação. Não utiliza API, marca, imagens ou código proprietário da Pichau.
 
-ESTOQUE DE PREVIEW
+DEMONSTRAÇÃO ESCOLAR E ESTOQUE DE PREVIEW
 Produtos, preços e quantidades locais são fictícios para demonstração.
 Não existe integração com fornecedores, ERP, pagamento, frete ou estoque real.
 O login e o carrinho utilizam localStorage e não são adequados para produção.
-As imagens atuais são URLs externas e exigem conexão com a internet.
+As imagens dos produtos são fotos ilustrativas por categoria, hospedadas no Unsplash, e exigem conexão com a internet. Não representam necessariamente o modelo exato anunciado.
 
 FUNCIONALIDADES
 - Busca por nome, marca, categoria e especificações
