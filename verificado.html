@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09060d">
+<title>E-mail verificado | NEXBYTE</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,rgba(145,45,145,.2),transparent 48%),#09060d;color:#fff2ff;font-family:inherit}
+.verify-card{width:min(480px,100%);padding:clamp(26px,6vw,42px);text-align:center;border:1px solid rgba(196,91,255,.28);border-radius:22px;background:linear-gradient(145deg,rgba(29,16,35,.98),rgba(12,7,16,.99));box-shadow:0 28px 90px rgba(0,0,0,.5);position:relative;overflow:hidden}
+.verify-card:before{content:"";position:absolute;left:18%;right:18%;top:0;height:2px;background:linear-gradient(90deg,transparent,#ff4fd8,#b45cff,transparent)}
+.brand{font-size:1.8rem;font-weight:950;letter-spacing:-.07em;color:#fff7ff;margin-bottom:26px}.brand span{color:#ff4fd8}
+.status-icon{width:68px;height:68px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);color:#86efac;font-size:2rem}
+h1{font-size:clamp(1.55rem,5vw,2rem);margin:0 0 12px;letter-spacing:-.04em}
+p{color:#bba9c5;line-height:1.65;margin:0 0 22px;font-size:.94rem}
+.status{font-size:.78rem;color:#86efac;margin:0 0 22px}
+.actions{display:grid;gap:10px}
+a.action{display:block;text-decoration:none;border-radius:10px;padding:13px 16px;font-weight:850;background:linear-gradient(105deg,#a72d87,#7134a8);color:white;border:1px solid rgba(255,79,216,.35)}
+a.secondary{background:transparent;color:#e18aff;border-color:#50345a}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main class="verify-card">
+  <div class="brand">NEX<span>BYTE</span></div>
+  <div class="status-icon" id="status-icon" aria-hidden="true">✓</div>
+  <h1 id="title">Verificando seu e-mail...</h1>
+  <p id="message" aria-live="polite">Estamos confirmando sua autenticação. Aguarde um instante.</p>
+  <div class="status" id="status">Validando acesso com segurança...</div>
+  <div class="actions">
+    <a class="action" id="continue-link" href="index.html">Ir para a loja</a>
+    <a class="action secondary" id="login-link" href="login.html">Acessar minha conta</a>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="js/supabase.js"></script>
+<script>
+(async()=>{
+  const title=document.getElementById('title');
+  const message=document.getElementById('message');
+  const status=document.getElementById('status');
+  const icon=document.getElementById('status-icon');
+  const login=document.getElementById('login-link');
+  const goStore=document.getElementById('continue-link');
+
+  try{
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error) throw error;
+
+    if(data.session?.user){
+      title.textContent='E-mail verificado!';
+      message.textContent='Seu Gmail foi confirmado com sucesso e seu login está liberado. Você já pode acessar sua conta na NEXBYTE.';
+      status.textContent='Acesso autorizado';
+      goStore.href='index.html';
+      login.textContent='Abrir minha conta';
+      login.href='index.html';
+    }else{
+      icon.textContent='!';
+      icon.style.background='rgba(255,190,80,.1)';
+      icon.style.borderColor='rgba(255,190,80,.35)';
+      icon.style.color='#ffd18a';
+      title.textContent='Confirmação concluída';
+      message.textContent='O link de confirmação foi aberto, mas não encontramos uma sessão ativa neste navegador. Entre com seu e-mail e senha para acessar sua conta.';
+      status.textContent='Faça login para continuar';
+      goStore.classList.add('hidden');
+      login.textContent='Ir para o login';
+      login.href='login.html';
+    }
+  }catch(error){
+    icon.textContent='!';
+    icon.style.background='rgba(255,100,120,.1)';
+    icon.style.borderColor='rgba(255,100,120,.35)';
+    icon.style.color='#ffb1c3';
+    title.textContent='Não foi possível validar';
+    message.textContent='Não conseguimos confirmar sua sessão agora. Tente entrar novamente pela página de login.';
+    status.textContent='Verifique sua conexão e tente novamente';
+    goStore.classList.add('hidden');
+    login.textContent='Voltar ao login';
+    login.href='login.html';
+  }
+})();
+</script>
+</body>
+</html>
