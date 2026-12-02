@@ -132,6 +132,9 @@
           .eq("id", accountUser.id);
         if (profileError) throw profileError;
 
+        const { error: metadataError } = await supabaseClient.auth.updateUser({ data: { full_name: name } });
+        if (metadataError) throw metadataError;
+
         const emailChanged = email.toLowerCase() !== (accountUser.email || "").toLowerCase();
         if (emailChanged) {
           const { error: emailError } = await supabaseClient.auth.updateUser({ email });
