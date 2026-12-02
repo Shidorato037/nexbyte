@@ -53,7 +53,8 @@ body.auth-page{margin:0;min-height:100vh;display:grid;place-items:center;padding
 <div class="auth-field"><label for="password">Senha</label><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required><button class="reveal" id="toggle-password" type="button">MOSTRAR</button></div>
 <div class="auth-extra" id="password-meter-wrap"><div class="auth-meter"><span id="meter-fill"></span></div><div class="auth-meter-label" id="meter-label">Use pelo menos 6 caracteres.</div></div></div>
 <div class="auth-field auth-extra" id="confirm-group"><label for="confirm-password">Confirmar senha</label><input id="confirm-password" type="password" autocomplete="new-password" placeholder="Digite a senha novamente"></div>
-<button class="auth-submit" id="submit-btn" type="submit">Entrar na NEXBYTE <span aria-hidden="true">↗</span></button>\n<button class="auth-reset-link" id="forgot-password" type="button">Esqueci minha senha</button>
+<button class="auth-submit" id="submit-btn" type="submit">Entrar na NEXBYTE <span aria-hidden="true">↗</span></button>
+<button class="auth-reset-link" id="forgot-password" type="button">Esqueci minha senha</button>
 </form>
 <p class="auth-foot">Cadastro protegido pelo Supabase. Sua senha é armazenada com segurança pelo serviço de autenticação.</p>
 <a href="index.html" class="auth-back">← Voltar para a loja</a>
@@ -81,6 +82,7 @@ function setMode(next){
   mode=next;
   const registering=mode==='register';
   $('error').hidden=true;
+  $('forgot-password').style.display=registering?'none':'block';
   $('name-group').classList.toggle('visible',registering);
   $('confirm-group').classList.toggle('visible',registering);
   $('password-meter-wrap').classList.toggle('visible',registering);
@@ -94,7 +96,18 @@ function setMode(next){
 }
 
 $('login-tab').addEventListener('click',()=>setMode('login'));
-$('register-tab').addEventListener('click',()=>setMode('register'));\n$('forgot-password').addEventListener('click',async()=>{\n  const email=$('email').value.trim();\n  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){showMessage('Informe seu e-mail acima para receber o link de redefinição.');$('email').focus();return;}\n  const button=$('forgot-password');button.disabled=true;button.textContent='Enviando link...';\n  try{\n    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:'https://shidorato037.github.io/nexbyte/redefinir-senha.html'});\n    if(error)throw error;\n    showMessage('Se houver uma conta vinculada a esse e-mail, enviaremos um link para redefinir a senha. Confira também o spam.',true);\n  }catch(error){showMessage(error.message||'Não foi possível enviar o e-mail de recuperação.');}\n  finally{button.disabled=false;button.textContent='Esqueci minha senha';}\n});
+$('register-tab').addEventListener('click',()=>setMode('register'));
+$('forgot-password').addEventListener('click',async()=>{
+  const email=$('email').value.trim();
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){showMessage('Informe seu e-mail acima para receber o link de redefinição.');$('email').focus();return;}
+  const button=$('forgot-password');button.disabled=true;button.textContent='Enviando link...';
+  try{
+    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:'https://shidorato037.github.io/nexbyte/redefinir-senha.html'});
+    if(error)throw error;
+    showMessage('Se houver uma conta vinculada a esse e-mail, enviaremos um link para redefinir a senha. Confira também o spam.',true);
+  }catch(error){showMessage(error.message||'Não foi possível enviar o e-mail de recuperação.');}
+  finally{button.disabled=false;button.textContent='Esqueci minha senha';}
+});
 $('toggle-password').addEventListener('click',()=>{
   const f=$('password'),show=f.type==='password';
   f.type=show?'text':'password';
@@ -145,7 +158,23 @@ $('auth-form').addEventListener('submit',async e=>{
         password,
         options:{data:{full_name:name},emailRedirectTo:"https://shidorato037.github.io/nexbyte/verificado.html"}
       });
-      if(error)throw error;
+      if(error){
+        const code=error.code||'';
+        const text=(error.message||'').toLowerCase();
+        if(code==='user_already_exists'||code==='email_exists'||text.includes('already registered')||text.includes('already been registered')){
+          setMode('login');
+          showMessage('Este e-mail já está em uso. Entre com sua senha ou use “Esqueci minha senha” para receber um link de redefinição.');
+          $('password').focus();
+          return;
+        }
+        throw error;
+      }
+      if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){
+        setMode('login');
+        showMessage('Este e-mail já está em uso. Entre com sua senha ou use “Esqueci minha senha” para receber um link de redefinição.');
+        $('password').focus();
+        return;
+      }
       if(data.session&&data.user){
         setUser(authUserToLocal(data.user));
         location.href=redirect;
