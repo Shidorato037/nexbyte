@@ -162,12 +162,14 @@
       const button = $("save-password");
       button.disabled = true;
       try {
-        const { error: verifyError } = await supabaseClient.auth.signInWithPassword({ email: accountUser.email, password: current });
+        const { data: authData, error: authError } = await supabaseClient.auth.getUser();
+        if (authError || !authData.user?.email) throw new Error("Sua sessão expirou. Entre novamente na conta.");
+        const { error: verifyError } = await supabaseClient.auth.signInWithPassword({ email: authData.user.email, password: current });
         if (verifyError) throw new Error("A senha atual não confere.");
-        const { error } = await supabaseClient.auth.updateUser({ password: next });
-        if (error) throw error;
+        const { error: updateError } = await supabaseClient.auth.updateUser({ password: next });
+        if (updateError) throw updateError;
         $("password-form").reset();
-        setMessage("password-message", "Senha atualizada com sucesso.");
+        setMessage("password-message", "Senha atualizada com sucesso. Use a nova senha no próximo acesso.");
       } catch (error) {
         setMessage("password-message", error.message || "Não foi possível atualizar a senha.", true);
       } finally {
