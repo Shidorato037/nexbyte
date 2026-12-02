@@ -22,6 +22,7 @@
         <a href="login.html" class="btn" data-auth-guest style="font-size:0.875rem;font-weight:500">Entrar</a>
         <span data-auth-user class="hidden" style="font-size:0.875rem">
           Olá, <strong data-user-name></strong>
+          <a href="conta.html" style="color:var(--accent);margin-left:.5rem">Minha conta</a>
           <button onclick="logout()" style="background:none;border:none;color:var(--accent);cursor:pointer;margin-left:0.5rem;font-size:0.85rem">Sair</button>
         </span>
         <a href="carrinho.html" class="btn cart-btn">
@@ -62,6 +63,7 @@
 
   <script src="js/store-config.js"></script>
   <script src="js/products.js"></script>
+  <script src="js/catalog-api.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/app.js"></script>
@@ -69,14 +71,16 @@
     let qty = 1;
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
-    const product = getProductById(id);
+    let product = null;
 
     function changeQty(delta) {
-      qty = Math.max(1, qty + delta);
+      if (!product || product.stock <= 0) return;
+      qty = Math.max(1, Math.min(product.stock, qty + delta));
       document.getElementById("qty-value").textContent = qty;
     }
 
     function handleAdd() {
+      if (!product || product.stock <= 0 || qty > product.stock) return;
       if (addToCart(product.id, qty)) {
         const msg = document.getElementById("added-msg");
         msg.classList.remove("hidden");
@@ -84,8 +88,9 @@
       }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    function renderProduct() {
       const el = document.getElementById("product-content");
+      product = getProductById(id);
       if (!product) {
         el.innerHTML = `
           <div style="grid-column:1/-1;text-align:center;padding:3rem 0">
@@ -94,16 +99,11 @@
           </div>`;
         return;
       }
-
+      qty = Math.max(1, Math.min(qty, product.stock || 1));
       document.title = product.name + " | NEXBYTE";
-
       el.innerHTML = `
-        <div style="grid-column:1/-1">
-          <a href="catalogo.html" class="back-link">← Voltar ao catálogo</a>
-        </div>
-        <div class="gallery">
-          <img src="${product.image}" alt="${product.name}" />
-        </div>
+        <div style="grid-column:1/-1"><a href="catalogo.html" class="back-link">← Voltar ao catálogo</a></div>
+        <div class="gallery"><img src="${product.image}" alt="${product.name}" /></div>
         <div class="info">
           <p class="category">${product.category}</p>
           <h1>${product.name}</h1>
@@ -116,19 +116,25 @@
           ${product.specs ? `<div class="spec-list"><div style="padding:.8rem .9rem;font-weight:700;background:rgba(56,189,248,.08)">Especificações</div>${Object.entries(product.specs).map(([key,value]) => `<div class="spec-row"><span>${key}</span><strong>${value}</strong></div>`).join("")}</div>` : ""}
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-top:1.75rem">
             <div class="qty-control">
-              <button type="button" onclick="changeQty(-1)">−</button>
-              <span id="qty-value">1</span>
-              <button type="button" onclick="changeQty(1)">+</button>
+              <button type="button" onclick="changeQty(-1)" ${product.stock <= 0 ? "disabled" : ""}>−</button>
+              <span id="qty-value">${product.stock > 0 ? qty : 0}</span>
+              <button type="button" onclick="changeQty(1)" ${product.stock <= 0 ? "disabled" : ""}>+</button>
             </div>
-            <button class="btn btn-dark" onclick="handleAdd()" id="add-btn">
-              ${getUser() ? "Adicionar ao carrinho" : "Entrar para adicionar"}
+            <button class="btn btn-dark" onclick="handleAdd()" id="add-btn" ${product.stock <= 0 ? "disabled" : ""}>
+              ${product.stock > 0 ? (getUser() ? "Adicionar ao carrinho" : "Entrar para adicionar") : "Sem estoque"}
             </button>
           </div>
-          <p id="added-msg" class="hidden" style="margin-top:0.75rem;color:#15803d;font-weight:500">✓ Adicionado ao carrinho!</p>
-          <p style="margin-top:1.25rem;font-size:0.85rem;color:var(--stone)">Estoque de preview: ${product.stock} unidades · quantidade fictícia</p>
-        </div>
-      `;
+          <p id="added-msg" class="hidden" style="margin-top:.75rem;color:#86efac;font-weight:500">✓ Adicionado ao carrinho!</p>
+          <p style="margin-top:1.25rem;font-size:.85rem;color:var(--stone)">${product.stock > 0 ? `Disponível: ${product.stock} unidades` : "Produto sem estoque no momento."}</p>
+        </div>`;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      CatalogAPI.list().then(renderProduct).catch(() => {
+        document.getElementById("product-content").innerHTML = '<p>Não foi possível carregar este produto.</p>';
+      });
     });
+    document.addEventListener("nexbyte:catalog-updated", renderProduct);
   </script>
 </body>
 </html>
