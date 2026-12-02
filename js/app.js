@@ -100,10 +100,40 @@ function updateAuthUI() {
   });
 }
 
-function logout() {
+async function logout() {
+  if (window.supabaseClient) {
+    await window.supabaseClient.auth.signOut();
+  }
   setUser(null);
   updateAuthUI();
   window.location.href = "index.html";
+}
+
+function authUserToLocal(user) {
+  if (!user) return null;
+  return {
+    id: user.id,
+    name: user.user_metadata?.full_name || user.email?.split("@")[0] || "Cliente",
+    email: user.email || ""
+  };
+}
+
+async function syncAuthUser() {
+  if (!window.supabaseClient) {
+    updateAuthUI();
+    return;
+  }
+  const { data, error } = await window.supabaseClient.auth.getSession();
+  if (error || !data.session?.user) setUser(null);
+  else setUser(authUserToLocal(data.session.user));
+  updateAuthUI();
+}
+
+if (window.supabaseClient) {
+  window.supabaseClient.auth.onAuthStateChange((_event, session) => {
+    setUser(authUserToLocal(session?.user));
+    updateAuthUI();
+  });
 }
 
 function requireAuth(redirectTo) {
@@ -129,5 +159,5 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
   updateCartBadge();
-  updateAuthUI();
+  syncAuthUser();
 });
