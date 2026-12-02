@@ -47,7 +47,7 @@
       <nav class="nav"><a href="index.html">Início</a><a href="catalogo.html">Catálogo</a><a href="sobre.html">Sobre</a></nav>
       <div class="header-actions">
         <a href="login.html" class="btn btn-outline" data-auth-guest>Minha conta</a>
-        <span data-auth-user class="hidden">Olá, <strong data-user-name></strong> <button onclick="logout()" style="border:0;background:none;color:#8b5e3c;cursor:pointer">Sair</button></span>
+        <span data-auth-user class="hidden">Olá, <strong data-user-name></strong> <a href="conta.html" style="color:var(--accent);margin-left:.4rem">Minha conta</a> <button onclick="logout()" style="border:0;background:none;color:#8b5e3c;cursor:pointer">Sair</button></span>
         <a href="carrinho.html" class="btn cart-btn">🛒 <span class="desktop-cart-label">Carrinho</span><span class="cart-count" data-cart-count style="display:none">0</span></a>
       </div>
     </div>
@@ -189,6 +189,11 @@
       activeCategory = "Todos"; el("product-search").value = ""; el("min-price").value = "";
       el("max-price").value = ""; el("in-stock").checked = false; el("sort-select").value = "featured";
       renderCategories(); renderProducts();
+    });
+    document.addEventListener("nexbyte:catalog-updated", event => {
+      allProducts = event.detail.products;
+      renderCategories();
+      renderProducts();
     });
     document.addEventListener("DOMContentLoaded", initCatalog);
   </script>
