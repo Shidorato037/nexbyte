@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Gerencie seus dados da conta NEXBYTE.">
+  <title>Minha conta | NEXBYTE</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .account-main{max-width:900px;margin:0 auto;padding:3rem 1rem 4rem}
+    .account-heading{margin-bottom:1.6rem}
+    .account-heading h1{font-size:clamp(1.8rem,4vw,2.5rem);color:#fff7ff;margin:0 0 .4rem}
+    .account-heading p{color:#bba9c5}
+    .account-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    .account-card{background:linear-gradient(145deg,#1b1121,#100b15);border:1px solid rgba(196,91,255,.2);border-radius:16px;padding:1.35rem;box-shadow:0 12px 35px rgba(0,0,0,.2)}
+    .account-card h2{font-size:1.12rem;color:#fff2ff;margin:0 0 .35rem}
+    .account-card>p{color:#bba9c5;font-size:.88rem;line-height:1.5;margin:0 0 1.1rem}
+    .account-field{display:flex;flex-direction:column;gap:.4rem;margin:.85rem 0}
+    .account-field label{font-size:.82rem;color:#ddcce5;font-weight:650}
+    .account-field input{width:100%;padding:.78rem .85rem;border-radius:9px}
+    .account-btn{border:0;border-radius:9px;padding:.8rem 1rem;background:linear-gradient(110deg,#b82c91,#7134a8);color:white;font-weight:750;cursor:pointer}
+    .account-btn:disabled{opacity:.55;cursor:wait}
+    .account-message{font-size:.86rem;line-height:1.5;margin-top:.85rem;color:#86efac;min-height:1.2em}
+    .account-message.error{color:#fda4af}
+    .account-danger{border-color:rgba(248,113,113,.28)}
+    .account-danger h2{color:#fecaca}
+    .account-danger .account-btn{background:#9f2948}
+    .account-back{display:inline-block;color:#e7a5ff;text-decoration:none;margin-top:1.4rem}
+    .account-back:hover{color:#ff83e5}
+    @media(max-width:680px){.account-grid{grid-template-columns:1fr}.account-main{padding-top:2rem}}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">NEXBYTE<span class="logo-sub">TECH STORE</span></a>
+      <nav class="nav"><a href="index.html">Início</a><a href="catalogo.html">Catálogo</a><a href="sobre.html">Sobre</a></nav>
+      <div class="header-actions">
+        <a href="carrinho.html" class="btn cart-btn">🛒 Carrinho</a>
+        <button onclick="logout()" class="btn btn-outline">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="account-main">
+    <div class="account-heading">
+      <h1>Minha conta</h1>
+      <p>Atualize seus dados e gerencie o acesso à sua conta NEXBYTE.</p>
+    </div>
+
+    <div class="account-grid">
+      <section class="account-card">
+        <h2>Dados pessoais</h2>
+        <p>Altere seu nome, telefone e endereço de e-mail.</p>
+        <form id="profile-form">
+          <div class="account-field"><label for="full-name">Nome completo</label><input id="full-name" type="text" autocomplete="name" required maxlength="100"></div>
+          <div class="account-field"><label for="phone">Telefone</label><input id="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="(00) 00000-0000"></div>
+          <div class="account-field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
+          <button class="account-btn" id="save-profile" type="submit">Salvar alterações</button>
+          <p class="account-message" id="profile-message" role="status"></p>
+        </form>
+      </section>
+
+      <section class="account-card">
+        <h2>Alterar senha</h2>
+        <p>Confirme sua senha atual para cadastrar uma nova senha.</p>
+        <form id="password-form">
+          <div class="account-field"><label for="current-password">Senha atual</label><input id="current-password" type="password" autocomplete="current-password" required></div>
+          <div class="account-field"><label for="new-password">Nova senha</label><input id="new-password" type="password" autocomplete="new-password" minlength="6" required></div>
+          <div class="account-field"><label for="confirm-password">Confirme a nova senha</label><input id="confirm-password" type="password" autocomplete="new-password" minlength="6" required></div>
+          <button class="account-btn" id="save-password" type="submit">Atualizar senha</button>
+          <p class="account-message" id="password-message" role="status"></p>
+        </form>
+      </section>
+
+      <section class="account-card account-danger" style="grid-column:1/-1">
+        <h2>Excluir conta</h2>
+        <p>A exclusão remove seu acesso e seus dados de perfil. Registros de pedidos, se existirem, permanecem sem vínculo com sua conta.</p>
+        <form id="delete-form">
+          <div class="account-field"><label for="delete-password">Confirme sua senha atual</label><input id="delete-password" type="password" autocomplete="current-password" required></div>
+          <div class="account-field"><label for="delete-confirm">Digite EXCLUIR para confirmar</label><input id="delete-confirm" type="text" autocomplete="off" required></div>
+          <button class="account-btn" id="delete-account" type="submit">Excluir minha conta permanentemente</button>
+          <p class="account-message" id="delete-message" role="status"></p>
+        </form>
+      </section>
+    </div>
+    <a class="account-back" href="index.html">← Voltar para a loja</a>
+  </main>
+
+  <script src="js/store-config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let accountUser = null;
+    const $ = id => document.getElementById(id);
+
+    function setMessage(id, message, isError = false) {
+      const el = $(id);
+      el.textContent = message;
+      el.classList.toggle("error", isError);
+    }
+
+    async function loadAccount() {
+      const { data, error } = await supabaseClient.auth.getUser();
+      if (error || !data.user) {
+        location.replace("login.html?redirect=" + encodeURIComponent("conta.html"));
+        return;
+      }
+      accountUser = data.user;
+      $("email").value = accountUser.email || "";
+      const { data: profile, error: profileError } = await supabaseClient
+        .from("profiles").select("full_name,phone").eq("id", accountUser.id).maybeSingle();
+      if (profileError) throw profileError;
+      $("full-name").value = profile?.full_name || accountUser.user_metadata?.full_name || "";
+      $("phone").value = profile?.phone || "";
+    }
+
+    $("profile-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = $("save-profile");
+      const name = $("full-name").value.trim();
+      const phone = $("phone").value.trim();
+      const email = $("email").value.trim();
+      if (!name || !email) return setMessage("profile-message", "Preencha nome e e-mail.", true);
+      button.disabled = true;
+      setMessage("profile-message", "Salvando...");
+      try {
+        const { error: profileError } = await supabaseClient.from("profiles")
+          .update({ full_name: name, phone: phone || null, updated_at: new Date().toISOString() })
+          .eq("id", accountUser.id);
+        if (profileError) throw profileError;
+
+        const emailChanged = email.toLowerCase() !== (accountUser.email || "").toLowerCase();
+        if (emailChanged) {
+          const { error: emailError } = await supabaseClient.auth.updateUser({ email });
+          if (emailError) throw emailError;
+          setMessage("profile-message", "Dados salvos. Enviamos uma confirmação para o novo e-mail; ele só muda após a confirmação.");
+        } else {
+          setMessage("profile-message", "Dados atualizados com sucesso.");
+        }
+        setUser({ ...getUser(), id: accountUser.id, name, email: accountUser.email });
+        updateAuthUI();
+      } catch (error) {
+        setMessage("profile-message", error.message || "Não foi possível salvar os dados.", true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("password-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const current = $("current-password").value;
+      const next = $("new-password").value;
+      const confirm = $("confirm-password").value;
+      if (next.length < 6) return setMessage("password-message", "A nova senha precisa ter pelo menos 6 caracteres.", true);
+      if (next !== confirm) return setMessage("password-message", "As novas senhas não coincidem.", true);
+      const button = $("save-password");
+      button.disabled = true;
+      try {
+        const { error: verifyError } = await supabaseClient.auth.signInWithPassword({ email: accountUser.email, password: current });
+        if (verifyError) throw new Error("A senha atual não confere.");
+        const { error } = await supabaseClient.auth.updateUser({ password: next });
+        if (error) throw error;
+        $("password-form").reset();
+        setMessage("password-message", "Senha atualizada com sucesso.");
+      } catch (error) {
+        setMessage("password-message", error.message || "Não foi possível atualizar a senha.", true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("delete-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if ($("delete-confirm").value.trim() !== "EXCLUIR") {
+        return setMessage("delete-message", "Digite EXCLUIR exatamente para confirmar.", true);
+      }
+      const button = $("delete-account");
+      button.disabled = true;
+      setMessage("delete-message", "Validando e excluindo sua conta...");
+      try {
+        const { error: verifyError } = await supabaseClient.auth.signInWithPassword({
+          email: accountUser.email,
+          password: $("delete-password").value
+        });
+        if (verifyError) throw new Error("A senha atual não confere.");
+        const { error } = await supabaseClient.functions.invoke("delete-account", { method: "POST", body: {} });
+        if (error) throw error;
+        localStorage.removeItem("dessence_user");
+        localStorage.removeItem("dessence_cart");
+        location.replace("index.html");
+      } catch (error) {
+        setMessage("delete-message", error.message || "Não foi possível excluir a conta.", true);
+        button.disabled = false;
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadAccount().catch(error => {
+        setMessage("profile-message", error.message || "Não foi possível carregar sua conta.", true);
+      });
+    });
+  </script>
+</body>
+</html>
