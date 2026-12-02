@@ -160,4 +160,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   updateCartBadge();
   syncAuthUser();
+  if (window.CatalogAPI) {
+    CatalogAPI.list().then(() => CatalogAPI.subscribe()).catch(error => {
+      console.error("Não foi possível carregar os dados do catálogo:", error);
+    });
+  }
 });
