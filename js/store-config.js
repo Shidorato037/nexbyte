@@ -1,10 +1,10 @@
 // Identidade e integração da NEXBYTE.
-// Personalize nome, slogan, cores e endpoint do catálogo neste arquivo.
+// Projeto demonstrativo escolar: preços, imagens e quantidades são ilustrativos.
 const STORE_CONFIG = {
   name: "NEXBYTE",
   tagline: "TECH STORE",
-  description: "Tecnologia para montar, evoluir e jogar.",
-  stockLabel: "Estoque de preview",
+  description: "Projeto demonstrativo escolar de tecnologia e hardware.",
+  stockLabel: "Estoque demonstrativo escolar",
   currency: "BRL",
   theme: {
     background: "#09060d",
