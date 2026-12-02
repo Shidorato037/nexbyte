@@ -22,6 +22,7 @@
         <a href="login.html" class="btn" data-auth-guest style="font-size:0.875rem;font-weight:500">Entrar</a>
         <span data-auth-user class="hidden" style="font-size:0.875rem">
           Olá, <strong data-user-name></strong>
+          <a href="conta.html" style="color:var(--accent);margin-left:.5rem">Minha conta</a>
           <button onclick="logout()" style="background:none;border:none;color:var(--accent);cursor:pointer;margin-left:0.5rem;font-size:0.85rem">Sair</button>
         </span>
         <a href="carrinho.html" class="btn cart-btn">
@@ -106,16 +107,17 @@
 
   <script src="js/store-config.js"></script>
   <script src="js/products.js"></script>
+  <script src="js/catalog-api.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/app.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
+    function renderFeatured(products = PRODUCTS) {
       const grid = document.getElementById("featured-grid");
-      const featured = PRODUCTS.filter(p => p.isFeatured);
+      const featured = products.filter(p => p.isFeatured);
       grid.innerHTML = featured.map(p => `
         <article class="product-card">
-          <a href="produto.html?id=${p.id}">
+          <a href="produto.html?id=${encodeURIComponent(p.id)}">
             <div class="img-wrap">
               <img src="${p.image}" alt="${p.name}" loading="lazy" />
               ${p.isNew ? '<span class="badge">Novo</span>' : ''}
@@ -124,19 +126,26 @@
           </a>
           <div class="body">
             <p class="category">${p.category}</p>
-            <h3><a href="produto.html?id=${p.id}">${p.name}</a></h3>
-            <p class="desc">${p.shortDescription}</p><span class="stock-preview"><i class="stock-dot"></i> Preview: ${p.stock} un.</span>
+            <h3><a href="produto.html?id=${encodeURIComponent(p.id)}">${p.name}</a></h3>
+            <p class="desc">${p.shortDescription}</p>
+            <span class="stock-preview"><i class="stock-dot"></i> ${p.stock > 0 ? `${p.stock} unidades disponíveis` : "Sem estoque"}</span>
             <div class="card-footer">
               <div class="price-wrap">
                 ${p.originalPrice ? `<span class="price-old">${formatPrice(p.originalPrice)}</span>` : ''}
                 <span class="price">${formatPrice(p.price)}</span>
               </div>
-              <button type="button" class="btn-add" onclick="event.preventDefault(); addToCart('${p.id}') && alert('Adicionado ao carrinho!')">+ Carrinho</button>
+              <button type="button" class="btn-add" ${p.stock <= 0 ? "disabled" : ""} onclick="addToCart('${p.id}') && alert('Adicionado ao carrinho!')">+ Carrinho</button>
             </div>
           </div>
         </article>
       `).join("");
+    }
+    document.addEventListener("DOMContentLoaded", () => {
+      CatalogAPI.list().then(renderFeatured).catch(() => {
+        document.getElementById("featured-grid").innerHTML = '<p>Não foi possível carregar os produtos agora.</p>';
+      });
     });
+    document.addEventListener("nexbyte:catalog-updated", event => renderFeatured(event.detail.products));
   </script>
 </body>
 </html>
