@@ -21,6 +21,7 @@
       <div class="header-actions">
         <span data-auth-user class="hidden" style="font-size:0.875rem">
           Olá, <strong data-user-name></strong>
+          <a href="conta.html" style="color:var(--accent);margin-left:.5rem">Minha conta</a>
           <button onclick="logout()" style="background:none;border:none;color:var(--accent);cursor:pointer;margin-left:0.5rem;font-size:0.85rem">Sair</button>
         </span>
         <a href="carrinho.html" class="btn cart-btn">
@@ -43,6 +44,7 @@
 
   <script src="js/store-config.js"></script>
   <script src="js/products.js"></script>
+  <script src="js/catalog-api.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/app.js"></script>
@@ -50,8 +52,12 @@
     document.addEventListener("DOMContentLoaded", () => {
       if (!requireAuth("carrinho.html")) return;
 
-      renderCart();
+      CatalogAPI.list().then(renderCart).catch(error => {
+        document.getElementById("cart-root").innerHTML = "<p>Não foi possível carregar os produtos do carrinho.</p>";
+        console.error(error);
+      });
     });
+    document.addEventListener("nexbyte:catalog-updated", renderCart);
 
     function renderCart() {
       const root = document.getElementById("cart-root");
